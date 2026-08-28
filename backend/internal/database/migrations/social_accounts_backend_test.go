@@ -23,7 +23,7 @@ func TestSocialAccountsBackendMigrationDefaultsExistingRowsToNative(t *testing.T
 	_, err = db.ExecContext(ctx, `INSERT INTO social_accounts (id) VALUES ('account-1')`)
 	require.NoError(t, err)
 
-	raw, err := migrationFiles.ReadFile("112_social_accounts_backend.sql")
+	raw, err := migrationFiles.ReadFile("113_social_accounts_backend.sql")
 	require.NoError(t, err)
 	_, err = db.ExecContext(ctx, string(raw))
 	require.NoError(t, err)
