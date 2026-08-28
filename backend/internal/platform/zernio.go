@@ -18,11 +18,13 @@ const (
 )
 
 type ZernioAdapter struct {
-	platform string
-	apiKey   string
-	baseURL  string
-	xPremium bool
-	accounts zernioAccountCache
+	platform  string
+	apiKey    string
+	baseURL   string
+	xPremium  bool
+	accounts  zernioAccountCache
+	analytics zernioAnalyticsCache
+	comments  zernioCommentCache
 }
 
 type ZernioAccount struct {
@@ -298,7 +300,7 @@ func (z *ZernioAdapter) applyAccountHealth(ctx context.Context, accounts []Zerni
 
 func (z *ZernioAdapter) requireHealthy(account ZernioAccount) (ZernioAccount, error) {
 	if account.NeedsReconnection {
-		return ZernioAccount{}, &HTTPError{StatusCode: http.StatusUnauthorized, Code: "zernio_reconnect_required"}
+		return ZernioAccount{}, &HTTPError{StatusCode: http.StatusForbidden, Code: "zernio_reconnect_required"}
 	}
 	return account, nil
 }

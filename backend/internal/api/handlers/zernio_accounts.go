@@ -131,6 +131,9 @@ func zernioConnectError(platformName string, err error) error {
 		case http.StatusUnauthorized:
 			return huma.Error403Forbidden("Zernio rejected the configured credentials or the " + platformName + " account needs reconnection in Zernio")
 		case http.StatusForbidden:
+			if providerErr.Code == "zernio_reconnect_required" {
+				return huma.Error403Forbidden("The " + platformName + " account needs reconnection in Zernio")
+			}
 			return huma.Error403Forbidden("Zernio denied access to the " + platformName + " account")
 		case http.StatusConflict:
 			return huma.Error409Conflict("Zernio account connection conflicted with existing state")

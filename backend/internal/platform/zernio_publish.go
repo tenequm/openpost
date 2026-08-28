@@ -191,7 +191,7 @@ func (z *ZernioAdapter) zernioXSettings(req *PublishRequest) (map[string]interfa
 	if req.ReplyToID != "" {
 		settings["replyToTweetId"] = req.ReplyToID
 	}
-	if value := settingString(req.Settings, "reply_settings"); value != "" {
+	if value := settingString(req.Settings, "reply_settings"); value != "" && req.ReplyToID == "" {
 		settings["replySettings"] = value
 	}
 	if value := settingString(req.Settings, "quote_url"); value != "" {
@@ -345,11 +345,15 @@ func zernioHasDocument(items []zernioMediaItem) bool {
 }
 
 func (z *ZernioAdapter) doJSONResponse(ctx context.Context, method, path string, payload interface{}, headers map[string]string) ([]byte, int, http.Header, error) {
-	data, err := json.Marshal(payload)
-	if err != nil {
-		return nil, 0, nil, fmt.Errorf("marshaling Zernio request: %w", err)
+	var requestBody io.Reader
+	if payload != nil {
+		data, err := json.Marshal(payload)
+		if err != nil {
+			return nil, 0, nil, fmt.Errorf("marshaling Zernio request: %w", err)
+		}
+		requestBody = bytes.NewReader(data)
 	}
-	req, err := http.NewRequestWithContext(ctx, method, z.endpoint(path), bytes.NewReader(data))
+	req, err := http.NewRequestWithContext(ctx, method, z.endpoint(path), requestBody)
 	if err != nil {
 		return nil, 0, nil, fmt.Errorf("creating Zernio request: %w", err)
 	}

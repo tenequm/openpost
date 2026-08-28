@@ -1,13 +1,27 @@
 package handlers
 
 import (
+	"net/http"
+	"strings"
 	"testing"
 
+	"github.com/danielgtaylor/huma/v2"
 	"github.com/openpost/backend/internal/models"
 	"github.com/openpost/backend/internal/platform"
 	"github.com/openpost/backend/internal/services/workspaceaccess"
 	"github.com/stretchr/testify/require"
 )
+
+func TestZernioConnectErrorKeepsReconnectInZernio(t *testing.T) {
+	err := zernioConnectError("linkedin", &platform.HTTPError{
+		StatusCode: http.StatusForbidden,
+		Code:       "zernio_reconnect_required",
+	})
+	var statusErr huma.StatusError
+	require.ErrorAs(t, err, &statusErr)
+	require.Equal(t, http.StatusForbidden, statusErr.GetStatus())
+	require.True(t, strings.Contains(err.Error(), "reconnection in Zernio"), err.Error())
+}
 
 func TestZernioConnectRouteAndAccountMapping(t *testing.T) {
 	adapter := platform.NewZernioAdapter("linkedin", "api-key")

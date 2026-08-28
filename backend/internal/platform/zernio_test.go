@@ -43,6 +43,15 @@ func zernioPublishedPost(id, externalID string) string {
 	return `{"post":{"_id":"` + id + `","status":"published","platforms":[{"platform":"twitter","status":"published","platformPostId":"` + externalID + `","platformPostUrl":"https://x.com/founder/status/` + externalID + `"}]}}`
 }
 
+func readJSONBody(t *testing.T, req *http.Request) map[string]interface{} {
+	t.Helper()
+	var body map[string]interface{}
+	if err := json.NewDecoder(req.Body).Decode(&body); err != nil {
+		t.Fatal(err)
+	}
+	return body
+}
+
 func TestZernioAdapterAccountResolutionAndCapabilities(t *testing.T) {
 	withZernioHTTP(t, zernioFixtureResponse)
 	adapter := NewZernioAdapter("x", "api-key")
@@ -155,7 +164,7 @@ func TestZernioAccountHealthRequiresReconnect(t *testing.T) {
 	})
 	_, err := NewZernioAdapter("x", "api-key").GetProfile(t.Context(), "za-1")
 	var httpErr *HTTPError
-	if !errors.As(err, &httpErr) || httpErr.StatusCode != http.StatusUnauthorized || httpErr.Code != "zernio_reconnect_required" {
+	if !errors.As(err, &httpErr) || httpErr.StatusCode != http.StatusForbidden || httpErr.Code != "zernio_reconnect_required" {
 		t.Fatalf("unexpected reconnect error: %v", err)
 	}
 }
@@ -237,6 +246,18 @@ func TestZernioPublishXMapsBodyAndPublishedResult(t *testing.T) {
 }
 
 func TestZernioPublishSettingsAndRegressions(t *testing.T) {
+	t.Run("x reply omits root-only reply settings", func(t *testing.T) {
+		settings, err := NewZernioAdapter("x", "api-key").zernioXSettings(&PublishRequest{
+			ReplyToID: "parent", Settings: map[string]interface{}{"reply_settings": "verified"},
+		})
+		if err != nil || settings["replyToTweetId"] != "parent" {
+			t.Fatalf("unexpected reply settings %#v: %v", settings, err)
+		}
+		if _, exists := settings["replySettings"]; exists {
+			t.Fatalf("replySettings cannot be combined with replyToTweetId: %#v", settings)
+		}
+	})
+
 	t.Run("x mapped settings", func(t *testing.T) {
 		withZernioHTTP(t, func(req *http.Request) *http.Response {
 			if response := zernioFixtureResponse(req); response.StatusCode != http.StatusNotFound {
