@@ -92,14 +92,7 @@ func firstNonEmpty(values ...string) string {
 }
 
 func providerKeyForAccount(account models.SocialAccount) string {
-	if account.Platform == "mastodon" {
-		instance := strings.TrimSpace(account.InstanceURL)
-		instance = strings.TrimRight(instance, "/")
-		if instance != "" {
-			return "mastodon:" + instance
-		}
-	}
-	return account.Platform
+	return platform.AdapterKey(account.Platform, account.InstanceURL, account.Backend)
 }
 
 func mutualCountBucket(count int) string {

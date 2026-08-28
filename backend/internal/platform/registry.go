@@ -10,11 +10,13 @@ import (
 // same registry from structured config.
 type AppConfig struct {
 	Provider     string `json:"provider"`
+	Backend      string `json:"backend,omitempty"`
 	Name         string `json:"name,omitempty"`
 	ClientID     string `json:"client_id,omitempty"`
 	ClientSecret string `json:"client_secret,omitempty"`
 	RedirectURI  string `json:"redirect_uri,omitempty"`
 	InstanceURL  string `json:"instance_url,omitempty"`
+	APIKey       string `json:"api_key,omitempty"`
 }
 
 type RegistryOptions struct {
@@ -95,6 +97,26 @@ func BuildAdapterRegistry(apps []AppConfig, opts RegistryOptions) (map[string]Ad
 
 	for _, app := range apps {
 		app = NormalizeAppConfig(app)
+		if app.Backend != "" && app.Provider == providerMastodon {
+			return nil, nil, fmt.Errorf("mastodon provider app does not support backend %s", app.Backend)
+		}
+		if app.Backend == "zernio" {
+			if app.APIKey == "" {
+				return nil, nil, fmt.Errorf("%s zernio provider app requires api_key", app.Provider)
+			}
+			if app.Provider != providerLinkedIn && app.Provider != providerX {
+				return nil, nil, fmt.Errorf("unsupported zernio provider app: %s", app.Provider)
+			}
+			adapter := NewZernioAdapter(app.Provider, app.APIKey)
+			for _, key := range adapterKeys(app) {
+				adapters[key] = adapter
+				entries = append(entries, RegistryEntry{Key: key, Provider: app.Provider, Name: app.Name, InstanceURL: app.InstanceURL, Adapter: adapter})
+			}
+			continue
+		}
+		if app.Backend != "" {
+			return nil, nil, fmt.Errorf("unsupported provider backend: %s", app.Backend)
+		}
 		builder, ok := appBuilders[app.Provider]
 		if !ok {
 			return nil, nil, fmt.Errorf("unsupported provider app: %s", app.Provider)
@@ -145,6 +167,9 @@ func MergeAppConfigs(base []AppConfig, overrides ...AppConfig) []AppConfig {
 
 func AppConfigMergeKey(app AppConfig) string {
 	app = NormalizeAppConfig(app)
+	if app.Backend != "" {
+		return app.Provider + ":" + app.Backend
+	}
 	if app.Provider == providerMastodon {
 		return app.Provider + ":" + app.InstanceURL
 	}
@@ -159,15 +184,23 @@ func IsAppProviderSupported(provider string) bool {
 
 func NormalizeAppConfig(app AppConfig) AppConfig {
 	app.Provider = strings.ToLower(strings.TrimSpace(app.Provider))
+	app.Backend = strings.ToLower(strings.TrimSpace(app.Backend))
+	if app.Backend == "native" {
+		app.Backend = ""
+	}
 	app.Name = strings.TrimSpace(app.Name)
 	app.ClientID = strings.TrimSpace(app.ClientID)
 	app.ClientSecret = strings.TrimSpace(app.ClientSecret)
 	app.RedirectURI = strings.TrimSpace(app.RedirectURI)
 	app.InstanceURL = strings.TrimRight(strings.TrimSpace(app.InstanceURL), "/")
+	app.APIKey = strings.TrimSpace(app.APIKey)
 	return app
 }
 
 func adapterKeys(app AppConfig) []string {
+	if app.Backend != "" {
+		return []string{app.Provider + ":" + app.Backend}
+	}
 	if app.Provider != providerMastodon {
 		return []string{app.Provider}
 	}

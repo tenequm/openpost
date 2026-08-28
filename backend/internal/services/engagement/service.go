@@ -1377,11 +1377,7 @@ func (s *Service) adapter(account models.SocialAccount) platform.EngagementAdapt
 }
 
 func engagementProviderKey(account models.SocialAccount) string {
-	key := account.Platform
-	if account.Platform == "mastodon" {
-		key += ":" + account.InstanceURL
-	}
-	return key
+	return platform.AdapterKey(account.Platform, account.InstanceURL, account.Backend)
 }
 
 func (s *Service) due(ctx context.Context, renditionID string, now time.Time) bool {

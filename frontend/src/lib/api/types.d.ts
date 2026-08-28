@@ -4470,6 +4470,8 @@ export interface components {
             account_kind?: string;
             /** @description Account username */
             account_username: string;
+            /** @description Account provider backend */
+            backend?: string;
             /**
              * Format: date-time
              * @description When account-specific publishing limits were last verified
@@ -4529,6 +4531,8 @@ export interface components {
             account_kind?: string;
             /** @description Account username */
             account_username: string;
+            /** @description Account provider backend */
+            backend?: string;
             /**
              * Format: date-time
              * @description When account-specific publishing limits were last verified

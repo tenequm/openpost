@@ -877,6 +877,10 @@
 						"description": "Account username",
 						"type": "string"
 					},
+					"backend": {
+						"description": "Account provider backend",
+						"type": "string"
+					},
 					"capability_checked_at": {
 						"description": "When account-specific publishing limits were last verified",
 						"format": "date-time",
@@ -983,6 +987,10 @@
 					},
 					"account_username": {
 						"description": "Account username",
+						"type": "string"
+					},
+					"backend": {
+						"description": "Account provider backend",
 						"type": "string"
 					},
 					"capability_checked_at": {

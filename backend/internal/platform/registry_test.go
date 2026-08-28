@@ -92,6 +92,52 @@ func TestMergeAppConfigsOverridesByCanonicalProviderKey(t *testing.T) {
 	require.Equal(t, "facebook", got[3].Provider)
 }
 
+func TestBuildAdapterRegistryKeepsNativeAndZernioAdaptersSideBySide(t *testing.T) {
+	t.Parallel()
+
+	adapters, entries, err := BuildAdapterRegistry([]AppConfig{
+		{Provider: "x", ClientID: "native-x"},
+		{Provider: "x", Backend: "zernio", APIKey: "zernio-key"},
+		{Provider: "linkedin", ClientID: "native-linkedin"},
+		{Provider: "linkedin", Backend: "zernio", APIKey: "zernio-key"},
+	}, RegistryOptions{})
+
+	require.NoError(t, err)
+	require.Contains(t, adapters, "x")
+	require.Contains(t, adapters, "x:zernio")
+	require.Contains(t, adapters, "linkedin")
+	require.Contains(t, adapters, "linkedin:zernio")
+	require.IsType(t, &ZernioAdapter{}, adapters["x:zernio"])
+	require.Len(t, entries, 4)
+}
+
+func TestBuildAdapterRegistryRejectsInvalidZernioApps(t *testing.T) {
+	t.Parallel()
+
+	_, _, err := BuildAdapterRegistry([]AppConfig{{Provider: "x", Backend: "zernio"}}, RegistryOptions{})
+	require.ErrorContains(t, err, "requires api_key")
+
+	_, _, err = BuildAdapterRegistry([]AppConfig{{Provider: "reddit", Backend: "zernio", APIKey: "key"}}, RegistryOptions{})
+	require.ErrorContains(t, err, "unsupported zernio provider app")
+
+	_, _, err = BuildAdapterRegistry([]AppConfig{{Provider: "mastodon", Backend: "zernio", APIKey: "key"}}, RegistryOptions{})
+	require.ErrorContains(t, err, "does not support backend")
+}
+
+func TestMergeAppConfigsKeepsNativeAndZernioApps(t *testing.T) {
+	t.Parallel()
+
+	got := MergeAppConfigs(
+		[]AppConfig{{Provider: "linkedin", ClientID: "native"}},
+		AppConfig{Provider: " LinkedIn ", Backend: " ZERNIO ", APIKey: " key "},
+	)
+
+	require.Len(t, got, 2)
+	require.Equal(t, "linkedin", AppConfigMergeKey(got[0]))
+	require.Equal(t, "linkedin:zernio", AppConfigMergeKey(got[1]))
+	require.Equal(t, "key", got[1].APIKey)
+}
+
 func TestIsAppProviderSupportedNormalizesProviderNames(t *testing.T) {
 	t.Parallel()
 

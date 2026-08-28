@@ -9,6 +9,7 @@ import (
 	"testing"
 
 	"github.com/openpost/backend/internal/legalpolicy"
+	"github.com/openpost/backend/internal/platform"
 	"github.com/stretchr/testify/require"
 )
 
@@ -108,6 +109,9 @@ var configTestEnvKeys = []string{
 	"OPENPOST_X_POST_CREATE_COST_MICROUSD",
 	"OPENPOST_X_POST_CREATE_WITH_URL_COST_MICROUSD",
 	"OPENPOST_PROVIDER_USAGE_RETENTION_DAYS",
+	"OPENPOST_ZERNIO_API_KEY",
+	"OPENPOST_ZERNIO_BACKENDS",
+	"OPENPOST_ZERNIO_X_PREMIUM",
 	"MASTODON_REDIRECT_URI",
 	"MASTODON_SERVERS",
 	"LINKEDIN_CLIENT_ID",
@@ -901,6 +905,17 @@ func TestLoadBuildsProviderAppRegistryFromLegacyEnv(t *testing.T) {
 	require.Equal(t, "https://app.openpost.social/api/v1/accounts/linkedin/callback", cfg.ProviderApps[4].RedirectURI)
 	require.Equal(t, "threads", cfg.ProviderApps[5].Provider)
 	require.Equal(t, "https://app.openpost.social/api/v1/accounts/threads/callback", cfg.ProviderApps[5].RedirectURI)
+}
+
+func TestLoadBuildsZernioProviderAppsWithoutNativeOAuthConfig(t *testing.T) {
+	t.Setenv("OPENPOST_ZERNIO_API_KEY", " zernio-key ")
+	t.Setenv("OPENPOST_ZERNIO_BACKENDS", "linkedin, x")
+
+	cfg := Load()
+
+	require.Len(t, cfg.ProviderApps, 4)
+	require.Equal(t, platform.AppConfig{Provider: "linkedin", Backend: "zernio", APIKey: "zernio-key"}, cfg.ProviderApps[2])
+	require.Equal(t, platform.AppConfig{Provider: "x", Backend: "zernio", APIKey: "zernio-key"}, cfg.ProviderApps[3])
 }
 
 func TestLoadParsesProviderEnvironmentKillSwitches(t *testing.T) {

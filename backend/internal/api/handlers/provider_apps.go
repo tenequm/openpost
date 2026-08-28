@@ -85,7 +85,7 @@ func WithEnvironmentProviderApps(apps []platform.AppConfig) ProviderAppHandlerOp
 	return func(handler *ProviderAppHandler) {
 		for _, app := range apps {
 			app = platform.NormalizeAppConfig(app)
-			if app.Provider == "bluesky" || app.Provider == "discord" || app.ClientID == "" {
+			if app.Provider == "bluesky" || app.Provider == "discord" || (app.ClientID == "" && app.APIKey == "") {
 				continue
 			}
 			handler.environmentApps[platform.AppConfigMergeKey(app)] = app
@@ -167,7 +167,7 @@ func (h *ProviderAppHandler) listProviderApps(ctx context.Context, _ *struct{}) 
 			RedirectURI:      app.RedirectURI,
 			InstanceURL:      app.InstanceURL,
 			IsActive:         true,
-			SecretConfigured: app.ClientSecret != "",
+			SecretConfigured: app.ClientSecret != "" || app.APIKey != "",
 			Source:           "environment",
 			Editable:         false,
 			Deletable:        false,

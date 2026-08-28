@@ -139,6 +139,25 @@ func TestProviderAppAdminUpsertsEncryptedAppAndListsRedactedRows(t *testing.T) {
 	require.True(t, list[0].SecretConfigured)
 }
 
+func TestProviderAppAdminNeverListsEnvironmentAPIKey(t *testing.T) {
+	t.Parallel()
+
+	const apiKey = "zernio-secret-key"
+	srv := newProviderAppAdminTestServer(t, true, WithEnvironmentProviderApps([]platform.AppConfig{{
+		Provider: "linkedin",
+		Backend:  "zernio",
+		APIKey:   apiKey,
+	}}))
+
+	resp := srv.requestJSON(t, http.MethodGet, "/api/v1/admin/provider-apps", nil)
+	require.Equal(t, http.StatusOK, resp.Code, resp.Body.String())
+	require.NotContains(t, resp.Body.String(), apiKey)
+	var list []ProviderAppResponse
+	require.NoError(t, json.Unmarshal(resp.Body.Bytes(), &list))
+	require.Len(t, list, 1)
+	require.True(t, list[0].SecretConfigured)
+}
+
 func TestProviderAppAdminUpdateCanPreserveExistingSecretAndDeactivate(t *testing.T) {
 	t.Parallel()
 

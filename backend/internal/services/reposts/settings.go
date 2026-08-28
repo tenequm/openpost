@@ -713,11 +713,7 @@ func (s *Service) repostAdapter(account models.SocialAccount) platform.RepostAda
 }
 
 func repostProviderKey(account models.SocialAccount) string {
-	key := account.Platform
-	if account.Platform == "mastodon" {
-		key = "mastodon:" + account.InstanceURL
-	}
-	return key
+	return platform.AdapterKey(account.Platform, account.InstanceURL, account.Backend)
 }
 
 func firstNonEmpty(values ...string) string {

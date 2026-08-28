@@ -2663,10 +2663,7 @@ func (h *PublicationHandler) validateDynamicPublicationCapabilities(ctx context.
 		if !ok {
 			continue
 		}
-		adapter := h.providers[account.Platform]
-		if account.Platform == capabilities.ProviderMastodon {
-			adapter = h.providers[capabilities.ProviderMastodon+":"+account.InstanceURL]
-		}
+		adapter := h.providers[platform.AdapterKey(account.Platform, account.InstanceURL, account.Backend)]
 		result := platform.AccountCapabilityResult{}
 		hasResult := false
 		if account.Platform == capabilities.ProviderX {

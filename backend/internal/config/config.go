@@ -107,6 +107,8 @@ type Config struct {
 	TwitterClientID                string
 	TwitterClientSecret            string
 	TwitterRedirectURI             string
+	ZernioAPIKey                   string
+	ZernioBackends                 []string
 	XMonthlyBudgetMicrousd         int64
 	XPostCreateCostMicrousd        int64
 	XPostCreateWithURLCostMicrousd int64
@@ -295,6 +297,8 @@ func Load() *Config {
 		TwitterClientID:                getEnvWithFallbacks("X_CLIENT_ID", "", "TWITTER_CLIENT_ID"),
 		TwitterClientSecret:            getEnvWithFallbacks("X_CLIENT_SECRET", "", "TWITTER_CLIENT_SECRET"),
 		TwitterRedirectURI:             oauthRedirectFromFrontend("X_REDIRECT_URI", "TWITTER_REDIRECT_URI", frontendURL, "/api/v1/accounts/x/callback"),
+		ZernioAPIKey:                   getEnvDefault("OPENPOST_ZERNIO_API_KEY", ""),
+		ZernioBackends:                 parseStringList(getEnvDefault("OPENPOST_ZERNIO_BACKENDS", "")),
 		XMonthlyBudgetMicrousd:         getEnvInt64("OPENPOST_X_MONTHLY_BUDGET_MICROUSD", 5_000_000),
 		XPostCreateCostMicrousd:        getEnvInt64("OPENPOST_X_POST_CREATE_COST_MICROUSD", 15_000),
 		XPostCreateWithURLCostMicrousd: getEnvInt64("OPENPOST_X_POST_CREATE_WITH_URL_COST_MICROUSD", 200_000),
@@ -468,6 +472,11 @@ func providerAppsFromLegacyConfig(cfg *Config) []platform.AppConfig {
 			RedirectURI:  cfg.ThreadsRedirectURI,
 		})
 	}
+	if cfg.ZernioAPIKey != "" {
+		for _, provider := range cfg.ZernioBackends {
+			apps = append(apps, platform.AppConfig{Provider: provider, Backend: "zernio", APIKey: cfg.ZernioAPIKey})
+		}
+	}
 	return defaultProviderAppConfig(cfg, apps)
 }
 
@@ -475,7 +484,7 @@ func defaultProviderAppConfig(cfg *Config, apps []platform.AppConfig) []platform
 	out := make([]platform.AppConfig, 0, len(apps))
 	for _, app := range apps {
 		app = platform.NormalizeAppConfig(app)
-		if app.RedirectURI == "" {
+		if app.RedirectURI == "" && app.Backend == "" {
 			app.RedirectURI = providerRedirectURI(cfg, app.Provider)
 		}
 		out = append(out, app)

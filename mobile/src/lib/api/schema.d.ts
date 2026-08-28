@@ -4472,6 +4472,8 @@ export interface components {
       account_kind?: string;
       /** @description Account username */
       account_username: string;
+      /** @description Account provider backend */
+      backend?: string;
       /**
        * Format: date-time
        * @description When account-specific publishing limits were last verified
@@ -4531,6 +4533,8 @@ export interface components {
       account_kind?: string;
       /** @description Account username */
       account_username: string;
+      /** @description Account provider backend */
+      backend?: string;
       /**
        * Format: date-time
        * @description When account-specific publishing limits were last verified
@@ -7727,12 +7731,14 @@ export interface components {
       max_height?: number;
       /** Format: int64 */
       max_size_bytes?: number;
+      max_video_aspect_ratio?: string;
       /** Format: int64 */
       max_width?: number;
       /** Format: int64 */
       min_count: number;
       /** Format: int64 */
       min_height?: number;
+      min_video_aspect_ratio?: string;
       /** Format: int64 */
       min_width?: number;
       requires_https_fetchable: boolean;

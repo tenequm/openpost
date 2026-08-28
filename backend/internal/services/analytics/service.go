@@ -723,10 +723,7 @@ func (s *Service) analyticsAdapter(account models.SocialAccount) platform.Analyt
 	}
 	s.providersMu.RUnlock()
 
-	key := account.Platform
-	if account.Platform == "mastodon" {
-		key = "mastodon:" + account.InstanceURL
-	}
+	key := platform.AdapterKey(account.Platform, account.InstanceURL, account.Backend)
 	s.providersMu.RLock()
 	adapter := s.providers[key]
 	s.providersMu.RUnlock()

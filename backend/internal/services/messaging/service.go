@@ -221,9 +221,5 @@ func accountMessagesEnabled(account models.SocialAccount) bool {
 }
 
 func providerKey(account models.SocialAccount) string {
-	key := strings.ToLower(strings.TrimSpace(account.Platform))
-	if key == "mastodon" && strings.TrimSpace(account.InstanceURL) != "" {
-		key += ":" + strings.ToLower(strings.TrimSpace(account.InstanceURL))
-	}
-	return key
+	return platform.AdapterKey(account.Platform, account.InstanceURL, account.Backend)
 }

@@ -1292,6 +1292,18 @@ func ensureOAuthGrantSchema(ctx context.Context, db *bun.DB) error {
 func backfillLegacyOAuthGrants(ctx context.Context, db *bun.DB) error {
 	var accounts []models.SocialAccount
 	if err := db.NewSelect().Model(&accounts).
+		Column(
+			"id",
+			"workspace_id",
+			"platform",
+			"account_id",
+			"instance_url",
+			"access_token_encrypted",
+			"refresh_token_encrypted",
+			"token_expires_at",
+			"granted_scopes",
+			"created_at",
+		).
 		Where("oauth_grant_id = '' OR oauth_grant_id IS NULL").
 		Order("created_at ASC", "id ASC").
 		Scan(ctx); err != nil {

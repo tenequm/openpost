@@ -257,6 +257,7 @@ type AccountResponse struct {
 	ProviderInstallationID string     `json:"provider_installation_id,omitempty" doc:"Operator connector installation used by this account"`
 	Slug                   string     `json:"slug" doc:"User-editable account slug for CLI selectors"`
 	Platform               string     `json:"platform" doc:"Platform name"`
+	Backend                string     `json:"backend,omitempty" doc:"Account provider backend"`
 	AccountID              string     `json:"account_id" doc:"Platform-specific account ID"`
 	AccountUsername        string     `json:"account_username" doc:"Account username"`
 	AccountAvatarURL       string     `json:"account_avatar_url" doc:"Account avatar URL"`
@@ -2358,7 +2359,7 @@ func (h *OAuthHandler) getEditableAccount(ctx context.Context, accountID, userID
 }
 
 func accountResponse(acc models.SocialAccount, disableLinkedInThreadReplies bool) AccountResponse {
-	threadRepliesSupported := !disableLinkedInThreadReplies || acc.Platform != "linkedin"
+	threadRepliesSupported := acc.Backend == "zernio" || !disableLinkedInThreadReplies || acc.Platform != "linkedin"
 	var capabilityCheckedAt *time.Time
 	if !acc.CapabilityCheckedAt.IsZero() {
 		checkedAt := acc.CapabilityCheckedAt
@@ -2376,6 +2377,7 @@ func accountResponse(acc models.SocialAccount, disableLinkedInThreadReplies bool
 		ID:                     acc.ID,
 		Slug:                   acc.Slug,
 		Platform:               acc.Platform,
+		Backend:                acc.Backend,
 		AccountID:              acc.AccountID,
 		AccountUsername:        acc.AccountUsername,
 		AccountAvatarURL:       acc.AccountAvatarURL,
