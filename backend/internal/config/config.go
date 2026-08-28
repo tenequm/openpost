@@ -109,6 +109,7 @@ type Config struct {
 	TwitterRedirectURI             string
 	ZernioAPIKey                   string
 	ZernioBackends                 []string
+	ZernioXPremium                 bool
 	XMonthlyBudgetMicrousd         int64
 	XPostCreateCostMicrousd        int64
 	XPostCreateWithURLCostMicrousd int64
@@ -299,6 +300,7 @@ func Load() *Config {
 		TwitterRedirectURI:             oauthRedirectFromFrontend("X_REDIRECT_URI", "TWITTER_REDIRECT_URI", frontendURL, "/api/v1/accounts/x/callback"),
 		ZernioAPIKey:                   getEnvDefault("OPENPOST_ZERNIO_API_KEY", ""),
 		ZernioBackends:                 parseStringList(getEnvDefault("OPENPOST_ZERNIO_BACKENDS", "")),
+		ZernioXPremium:                 getEnvBoolWithAliases(false, "OPENPOST_ZERNIO_X_PREMIUM"),
 		XMonthlyBudgetMicrousd:         getEnvInt64("OPENPOST_X_MONTHLY_BUDGET_MICROUSD", 5_000_000),
 		XPostCreateCostMicrousd:        getEnvInt64("OPENPOST_X_POST_CREATE_COST_MICROUSD", 15_000),
 		XPostCreateWithURLCostMicrousd: getEnvInt64("OPENPOST_X_POST_CREATE_WITH_URL_COST_MICROUSD", 200_000),

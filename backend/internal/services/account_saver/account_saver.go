@@ -42,6 +42,7 @@ type SaveAccountInput struct {
 	AccountUsername       string
 	AccountAvatarURL      string
 	InstanceURL           string
+	Backend               string
 	Token                 *platform.TokenResult
 	CapabilityState       map[string]string
 	Grant                 AuthorizationGrantInput
@@ -208,6 +209,10 @@ func (s *AccountSaver) SaveAccountsFromInputs(ctx context.Context, inputs []Save
 		account.AccountUsername = input.AccountUsername
 		account.AccountAvatarURL = input.AccountAvatarURL
 		account.InstanceURL = input.InstanceURL
+		account.Backend = strings.ToLower(strings.TrimSpace(input.Backend))
+		if account.Backend == "" {
+			account.Backend = "native"
+		}
 		account.OAuthGrantID = preparedGrants[grantIndexes[index]].grant.ID
 		account.AccessTokenEnc = []byte{}
 		account.RefreshTokenEnc = []byte{}
@@ -241,7 +246,7 @@ func (s *AccountSaver) SaveAccountsFromInputs(ctx context.Context, inputs []Save
 				Model(account).
 				Column(
 					"workspace_id", "slug", "platform", "account_id", "account_username",
-					"account_avatar_url", "instance_url", "oauth_grant_id", "access_token_encrypted",
+					"account_avatar_url", "instance_url", "backend", "oauth_grant_id", "access_token_encrypted",
 					"refresh_token_encrypted", "token_expires_at", "granted_scopes",
 					"capability_state_json", "capability_checked_at", "is_active", "error_message",
 				).

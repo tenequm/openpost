@@ -348,6 +348,7 @@ func main() {
 	providers, providerEntries, err := platform.BuildAdapterRegistry(providerAppConfigs, platform.RegistryOptions{
 		DisableLinkedInThreadReplies: cfg.DisableLinkedInThreadReplies,
 		EnableLinkedInOrganizations:  cfg.EnableLinkedInOrganizations,
+		ZernioXPremium:               cfg.ZernioXPremium,
 	})
 	if err != nil {
 		log.Fatalf("failed to build provider app registry: %v", err)

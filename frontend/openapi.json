@@ -16297,6 +16297,43 @@
 				},
 				"required": ["members", "invitations", "current_seats", "can_manage"],
 				"type": "object"
+			},
+			"ZernioConnectInputBody": {
+				"additionalProperties": false,
+				"properties": {
+					"$schema": {
+						"description": "A URL to the JSON Schema for this object.",
+						"examples": ["https://example.com/schemas/ZernioConnectInputBody.json"],
+						"format": "uri",
+						"readOnly": true,
+						"type": "string"
+					},
+					"account_id": {
+						"description": "Existing OpenPost provider account ID to update in place",
+						"type": "string"
+					},
+					"account_management_mode": {
+						"description": "Where the user started the connection flow",
+						"enum": ["direct", "settings"],
+						"type": "string"
+					},
+					"intent": {
+						"description": "Typed execution intent; certification_test requires an unscoped instance administrator",
+						"enum": ["production", "certification_test"],
+						"type": "string"
+					},
+					"platform": {
+						"description": "OpenPost platform backed by Zernio",
+						"enum": ["linkedin", "x"],
+						"type": "string"
+					},
+					"workspace_id": {
+						"description": "Workspace ID",
+						"type": "string"
+					}
+				},
+				"required": ["workspace_id", "platform"],
+				"type": "object"
 			}
 		},
 		"securitySchemes": {
@@ -17120,6 +17157,85 @@
 					}
 				},
 				"summary": "Complete OAuth account selection and save the selected account",
+				"tags": ["Accounts"]
+			}
+		},
+		"/accounts/zernio/connect": {
+			"post": {
+				"operationId": "zernio-connect",
+				"requestBody": {
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/ZernioConnectInputBody"
+							}
+						}
+					},
+					"required": true
+				},
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/AccountConnectionResponse"
+								}
+							}
+						},
+						"description": "OK"
+					},
+					"400": {
+						"content": {
+							"application/problem+json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorModel"
+								}
+							}
+						},
+						"description": "Bad Request"
+					},
+					"403": {
+						"content": {
+							"application/problem+json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorModel"
+								}
+							}
+						},
+						"description": "Forbidden"
+					},
+					"409": {
+						"content": {
+							"application/problem+json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorModel"
+								}
+							}
+						},
+						"description": "Conflict"
+					},
+					"422": {
+						"content": {
+							"application/problem+json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorModel"
+								}
+							}
+						},
+						"description": "Unprocessable Entity"
+					},
+					"500": {
+						"content": {
+							"application/problem+json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorModel"
+								}
+							}
+						},
+						"description": "Internal Server Error"
+					}
+				},
+				"summary": "Connect a Zernio-managed account",
 				"tags": ["Accounts"]
 			}
 		},

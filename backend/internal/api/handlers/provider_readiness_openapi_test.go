@@ -26,6 +26,7 @@ func TestProviderExecutionIntentJSONPropertiesAreOptionalEnums(t *testing.T) {
 	)
 	oauth.ExchangeCode(api)
 	oauth.BlueskyLogin(api)
+	oauth.ZernioConnect(api)
 	oauth.DiscordWebhookLogin(api)
 	NewPublicationHandler(db, testAuthenticator{}, nil).RegisterRoutes(api)
 
@@ -59,7 +60,7 @@ func TestProviderExecutionIntentJSONPropertiesAreOptionalEnums(t *testing.T) {
 			require.NotContains(t, property, "default", "%s.%s must normalize omission at runtime", schemaName, propertyName)
 		}
 	}
-	require.Equal(t, 4, matched, "all JSON-body readiness intents must share the optional enum contract")
+	require.Equal(t, 5, matched, "all JSON-body readiness intents must share the optional enum contract")
 }
 
 func openAPIStringSet(raw any) map[string]struct{} {

@@ -100,7 +100,7 @@ func TestBuildAdapterRegistryKeepsNativeAndZernioAdaptersSideBySide(t *testing.T
 		{Provider: "x", Backend: "zernio", APIKey: "zernio-key"},
 		{Provider: "linkedin", ClientID: "native-linkedin"},
 		{Provider: "linkedin", Backend: "zernio", APIKey: "zernio-key"},
-	}, RegistryOptions{})
+	}, RegistryOptions{ZernioXPremium: true})
 
 	require.NoError(t, err)
 	require.Contains(t, adapters, "x")
@@ -108,6 +108,7 @@ func TestBuildAdapterRegistryKeepsNativeAndZernioAdaptersSideBySide(t *testing.T
 	require.Contains(t, adapters, "linkedin")
 	require.Contains(t, adapters, "linkedin:zernio")
 	require.IsType(t, &ZernioAdapter{}, adapters["x:zernio"])
+	require.True(t, adapters["x:zernio"].(*ZernioAdapter).XPremiumEnabled())
 	require.Len(t, entries, 4)
 }
 

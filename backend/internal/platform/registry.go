@@ -22,6 +22,7 @@ type AppConfig struct {
 type RegistryOptions struct {
 	DisableLinkedInThreadReplies bool
 	EnableLinkedInOrganizations  bool
+	ZernioXPremium               bool
 }
 
 type RegistryEntry struct {
@@ -108,6 +109,7 @@ func BuildAdapterRegistry(apps []AppConfig, opts RegistryOptions) (map[string]Ad
 				return nil, nil, fmt.Errorf("unsupported zernio provider app: %s", app.Provider)
 			}
 			adapter := NewZernioAdapter(app.Provider, app.APIKey)
+			adapter.SetXPremium(opts.ZernioXPremium)
 			for _, key := range adapterKeys(app) {
 				adapters[key] = adapter
 				entries = append(entries, RegistryEntry{Key: key, Provider: app.Provider, Name: app.Name, InstanceURL: app.InstanceURL, Adapter: adapter})

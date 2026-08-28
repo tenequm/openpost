@@ -6,6 +6,7 @@ import (
 	"io"
 	"net/http"
 	"net/url"
+	"strings"
 	"testing"
 
 	"github.com/danielgtaylor/huma/v2"
@@ -47,9 +48,10 @@ func newNormServer(t *testing.T, providers map[string]platform.Adapter) (*echo.E
 	apps := make([]platform.AppConfig, 0, len(providers))
 	for p := range providers {
 		key := p
-		if len(p) > 8 && p[:8] == "mastodon" {
+		if strings.HasPrefix(p, "mastodon") {
 			key = "mastodon"
 		}
+		key = strings.TrimSuffix(key, ":zernio")
 		apps = append(apps, platform.AppConfig{Provider: key, ClientID: key + "-app"})
 	}
 	if len(apps) == 0 {
@@ -60,6 +62,7 @@ func newNormServer(t *testing.T, providers map[string]platform.Adapter) (*echo.E
 	handler.Callback(api)
 	handler.ExchangeCode(api)
 	handler.BlueskyLogin(api)
+	handler.ZernioConnect(api)
 	handler.DiscordWebhookLogin(api)
 	handler.GetAccountSelection(api)
 	handler.CompleteAccountSelection(api)

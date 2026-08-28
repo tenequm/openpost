@@ -175,6 +175,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/accounts/zernio/connect": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Connect a Zernio-managed account */
+    post: operations["zernio-connect"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/accounts/{account_id}": {
     parameters: {
       query?: never;
@@ -11314,6 +11331,33 @@ export interface components {
       invitations: components["schemas"]["WorkspaceInvitationResponse"][] | null;
       members: components["schemas"]["WorkspaceMemberResponse"][] | null;
     };
+    ZernioConnectInputBody: {
+      /**
+       * Format: uri
+       * @description A URL to the JSON Schema for this object.
+       * @example https://example.com/schemas/ZernioConnectInputBody.json
+       */
+      readonly $schema?: string;
+      /** @description Existing OpenPost provider account ID to update in place */
+      account_id?: string;
+      /**
+       * @description Where the user started the connection flow
+       * @enum {string}
+       */
+      account_management_mode?: "direct" | "settings";
+      /**
+       * @description Typed execution intent; certification_test requires an unscoped instance administrator
+       * @enum {string}
+       */
+      intent?: "production" | "certification_test";
+      /**
+       * @description OpenPost platform backed by Zernio
+       * @enum {string}
+       */
+      platform: "linkedin" | "x";
+      /** @description Workspace ID */
+      workspace_id: string;
+    };
   };
   responses: never;
   parameters: never;
@@ -11929,6 +11973,75 @@ export interface operations {
       };
       /** @description Not Found */
       404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ErrorModel"];
+        };
+      };
+      /** @description Unprocessable Entity */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ErrorModel"];
+        };
+      };
+      /** @description Internal Server Error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ErrorModel"];
+        };
+      };
+    };
+  };
+  "zernio-connect": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ZernioConnectInputBody"];
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AccountConnectionResponse"];
+        };
+      };
+      /** @description Bad Request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ErrorModel"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ErrorModel"];
+        };
+      };
+      /** @description Conflict */
+      409: {
         headers: {
           [name: string]: unknown;
         };

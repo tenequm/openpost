@@ -452,6 +452,37 @@ func TestSaveAccountPersistsCapabilityState(t *testing.T) {
 	require.NotZero(t, account.CapabilityCheckedAt)
 }
 
+func TestSaveAccountDefaultsBackendAndReconnectCanChangeIt(t *testing.T) {
+	db := createTestDB(t)
+	encryptor := crypto.NewTokenEncryptor("test-secret-key-for-testing-only")
+	saver := NewAccountSaver(db, encryptor)
+	ctx := context.Background()
+	const workspaceID = "workspace-backend"
+	const userID = "user-backend"
+	seedWorkspaceMember(t, db, workspaceID, userID)
+
+	native, err := saver.SaveAccountFromInput(ctx, SaveAccountInput{
+		Actor: accountSaverActor(userID), UserID: userID, PlatformName: "x", WorkspaceID: workspaceID,
+		AccountID: "remote-user", AccountUsername: "founder", Token: &platform.TokenResult{AccessToken: "native-token"},
+	})
+	require.NoError(t, err)
+	require.Equal(t, "native", native.Backend)
+
+	zernio, err := saver.SaveAccountFromInput(ctx, SaveAccountInput{
+		Actor: accountSaverActor(userID), UserID: userID, PlatformName: "x", WorkspaceID: workspaceID,
+		AccountID: "remote-user", AccountUsername: "founder", Backend: "zernio",
+		Token: &platform.TokenResult{AccessToken: "zernio-account-id"},
+		Grant: AuthorizationGrantInput{ProviderProjectID: "zernio", ProviderSubject: "zernio-account-id", ExecutionMode: "api_key"},
+	})
+	require.NoError(t, err)
+	require.Equal(t, native.ID, zernio.ID)
+	require.Equal(t, "zernio", zernio.Backend)
+
+	var stored models.SocialAccount
+	require.NoError(t, db.NewSelect().Model(&stored).Where("id = ?", native.ID).Scan(ctx))
+	require.Equal(t, "zernio", stored.Backend)
+}
+
 func TestReconnectReusesProviderIdentityAndUpdatesCredentials(t *testing.T) {
 	db := createTestDB(t)
 	encryptor := crypto.NewTokenEncryptor("test-secret-key-for-testing-only")

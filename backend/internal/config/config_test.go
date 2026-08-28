@@ -910,12 +910,14 @@ func TestLoadBuildsProviderAppRegistryFromLegacyEnv(t *testing.T) {
 func TestLoadBuildsZernioProviderAppsWithoutNativeOAuthConfig(t *testing.T) {
 	t.Setenv("OPENPOST_ZERNIO_API_KEY", " zernio-key ")
 	t.Setenv("OPENPOST_ZERNIO_BACKENDS", "linkedin, x")
+	t.Setenv("OPENPOST_ZERNIO_X_PREMIUM", "true")
 
 	cfg := Load()
 
 	require.Len(t, cfg.ProviderApps, 4)
 	require.Equal(t, platform.AppConfig{Provider: "linkedin", Backend: "zernio", APIKey: "zernio-key"}, cfg.ProviderApps[2])
 	require.Equal(t, platform.AppConfig{Provider: "x", Backend: "zernio", APIKey: "zernio-key"}, cfg.ProviderApps[3])
+	require.True(t, cfg.ZernioXPremium)
 }
 
 func TestLoadParsesProviderEnvironmentKillSwitches(t *testing.T) {
